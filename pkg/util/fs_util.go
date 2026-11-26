@@ -315,6 +315,12 @@ func extractLayer(root string, l v1.Layer, cfg *FSConfig, i, numLayers int, prog
 		extractedFiles = append(extractedFiles, filepath.Join(root, cleanedName))
 	}
 
+	// the blob digest is only checked once the stream hits EOF, and tar stops at its end-of-archive marker
+	_, err = io.Copy(io.Discard, r)
+	if err != nil {
+		return nil, errors.Wrap(err, fmt.Sprintf("verifying layer %d", i))
+	}
+
 	return extractedFiles, nil
 }
 
