@@ -347,12 +347,9 @@ func (s *stageBuilder) build() error {
 	if shouldUnpack {
 		t := timing.Start("FS Unpacking")
 
-		retryFunc := func() error {
-			_, err := getFSFromImage(config.RootDir, s.image, util.ExtractFile)
-			return err
-		}
-
-		if err := util.Retry(retryFunc, s.opts.ImageFSExtractRetry, 1000); err != nil {
+		// no retry: a layer is verified only after its files are written, so a retry would extract over unverified files
+		_, err := getFSFromImage(config.RootDir, s.image, util.ExtractFile)
+		if err != nil {
 			return errors.Wrap(err, "failed to get filesystem from image")
 		}
 
